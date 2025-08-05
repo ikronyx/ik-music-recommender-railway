@@ -11,6 +11,17 @@ def recommend_by_mood(df: pd.DataFrame, mood: str, n=5):
     similarity = cosine_similarity([[target_valence, 0.5, 0.5]], features)
     top_indices = similarity[0].argsort()[-n:][::-1]
 
-    return df.iloc[top_indices][[
-        "track_name", "artist_name", "genre", "valence", "energy", "danceability"
-    ]].to_dict(orient="records")
+    recommendations = df.iloc[top_indices][[
+        "track_name", "artist_name", "genre", "track_id"
+    ]].copy()
+
+    # Add Spotify preview URLs
+    recommendations["spotify_url"] = recommendations["track_id"].apply(
+        lambda track_id: f"https://open.spotify.com/track/{track_id}"
+    )
+
+    return {
+        "recommendations": recommendations[[
+            "track_name", "artist_name", "genre", "spotify_url"
+        ]].to_dict(orient="records")
+    }
